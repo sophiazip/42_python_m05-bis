@@ -2,7 +2,11 @@ import os
 import sys
 from dotenv import load_dotenv
 
-load_dotenv()
+ENV_PATH: str = os.path.join(os.path.dirname(__file__), ".env")
+if os.path.exists(ENV_PATH):
+    load_dotenv(ENV_PATH)
+else:
+    load_dotenv()
 
 MATRIX_MODE: str = os.getenv("MATRIX_MODE", "development")
 DATABASE_URL: str | None = os.getenv("DATABASE_URL")
@@ -97,9 +101,12 @@ def get_security_checks() -> None:
 
 
 def main() -> None:
-    if not os.path.exists(".env") \
-            and not os.getenv("API_KEY") \
-            and not os.getenv("DATABASE_URL"):
+    if (
+        not os.path.exists(ENV_PATH)
+        and not os.path.exists(".env")
+        and not os.getenv("API_KEY")
+        and not os.getenv("DATABASE_URL")
+    ):
         print(
             """[WARN] No .env file or environment
             overrides found. Using defaults.\n""",
